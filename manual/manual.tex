@@ -1,0 +1,225 @@
+% =====================================================================
+%  CS26B -- Tetris Project -- Student Manual
+%  Compile with:  pdflatex manual.tex
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\newcommand{\deadline}{\textbf{16 December 2026}}   % <-- set before handing out
+
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{parskip}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!60!black]{hyperref}
+
+\lstset{
+  language=C++, basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black}\bfseries, commentstyle=\color{green!45!black}\itshape,
+  backgroundcolor=\color{gray!7}, frame=single, rulecolor=\color{gray!40},
+  showstringspaces=false, breaklines=true, columns=fullflexible, keepspaces=true
+}
+\newcommand{\code}[1]{\texttt{#1}}
+
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries CS26B Programming Fundamentals -- Project: Tetris}\\[4pt]
+  Deadline: \deadline
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Overview}
+
+In this project you will build your own version of the classic game \textbf{Tetris} in C++.
+
+First, \textbf{play the classic Tetris game} and understand how it is played and all of
+its rules. Then use the boilerplate code given below to \textbf{design your own
+implementation and the interface} of this classic game. That's it.
+
+You have not learned any graphics library yet, so we give you \textbf{helper files} that
+show a picture in a window and read the keyboard and mouse. Everything else is your job:
+how the game is stored, which functions you write, how the screen looks and how the
+player controls the game.
+
+% ---------------------------------------------------------------------
+\section{Files Given}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\code{picture.h}  & The \code{Picture} struct that the window shows. \\
+\code{helper.h}, \code{helper.cpp} & The helper functions (display, keyboard, mouse, time). \\
+\code{tetris.cpp} & A minimal \code{main()} that opens the window and shows the main
+                    loop. Start your project from here. \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+  \item Do \textbf{not} change \code{helper.h} or \code{helper.cpp}.
+  \item You \textbf{may} change the \code{Picture} struct and add your own structs, functions
+        and files.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Setup and Compiling}
+
+The helpers use the \textbf{raylib} graphics library. Install it once, then compile
+with \code{g++}.
+
+\subsection*{Windows}
+\begin{enumerate}
+  \item Download and run the raylib installer from \url{https://www.raylib.com}.
+        It installs raylib and a \code{g++} compiler (w64devkit) in \code{C:\textbackslash raylib}.
+  \item Open \code{C:\textbackslash raylib\textbackslash w64devkit\textbackslash w64devkit.exe},
+        go to your project folder with \code{cd}, and compile and run:
+\end{enumerate}
+\begin{lstlisting}[language=bash]
+g++ tetris.cpp helper.cpp -o tetris_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
+./tetris_app.exe
+\end{lstlisting}
+
+\subsection*{macOS}
+Install Homebrew (\url{https://brew.sh}) if you do not have it, then:
+\begin{lstlisting}[language=bash]
+brew install raylib
+g++ -std=c++17 tetris.cpp helper.cpp -o tetris_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
+./tetris_app
+\end{lstlisting}
+
+If you add more \code{.cpp} files, add them to the \code{g++} command as well.
+
+% ---------------------------------------------------------------------
+\section{The Picture}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+struct Picture {
+    unsigned char pic[1000][1000][3];  // [row y][column x][colour]
+    int W;                             // width of the picture in use
+    int H;                             // height of the picture in use
+};
+\end{lstlisting}
+\end{minipage}
+
+\begin{itemize}
+  \item \code{pic[y][x]} is the pixel in row \code{y} and column \code{x}. $(0,0)$ is the
+        \textbf{top-left} corner.
+  \item The three values of a pixel are \textbf{red, green, blue}, each from 0 to 255.
+  \item Only the top-left \code{W} $\times$ \code{H} part of the array is shown, and the
+        window takes the same size.
+\end{itemize}
+
+Everything the player sees (the board, the pieces, the score, \dots) must be drawn
+into a \code{Picture} by your own code, and is then shown with \code{display}.
+
+% ---------------------------------------------------------------------
+\section{Helper Functions}
+
+All helpers are declared in \code{helper.h}. \code{tetris.cpp} shows the main loop.
+
+\begin{longtable}{@{}>{\ttfamily\small}p{6.7cm}p{\dimexpr\textwidth-6.7cm-2\tabcolsep\relax}@{}}
+\toprule
+bool display(Picture\& img, int fps) & Shows \code{img} in the window, about \code{fps}
+   times per second. The first call opens the window, and the window resizes itself when
+   \code{W} or \code{H} change. Returns \code{false} once the window is closed. Use it as
+   your main loop: \code{while (display(img, 60)) \{ ... \}}. \\
+void close\_display() & Closes the window. After this, \code{display} returns \code{false},
+   so your loop ends. \\
+\midrule
+bool is\_key\_down(int key) & \code{true} in \emph{every} frame while the key is held
+   (e.g.\ soft drop). \\
+bool is\_key\_pressed(int key) & \code{true} only in the \emph{one} frame the key goes
+   down, i.e.\ once per press (e.g.\ rotate). \\
+\midrule
+double get\_time() & Seconds since the window was opened. Use it to decide when a piece
+   falls one more row. \\
+\midrule
+Position get\_mouse\_pos() & Mouse position in picture coordinates (\code{.x},
+   \code{.y}). It can be outside the picture, so check it before using it as an index. \\
+bool is\_mouse\_left\_down() \newline bool is\_mouse\_right\_down() & \code{true} in
+   \emph{every} frame while the button is held. \\
+bool is\_mouse\_left\_pressed() \newline bool is\_mouse\_right\_pressed() & \code{true}
+   only in the \emph{one} frame the button goes down (e.g.\ a click on a menu button). \\
+\bottomrule
+\end{longtable}
+
+Key codes for the keyboard functions are in the table on the last page. For letters and
+digits you can write the character itself, e.g.\ \code{is\_key\_pressed('P')}. The
+\textbf{Esc} key does \emph{not} close the window, so you can use it in your program.
+
+% ---------------------------------------------------------------------
+\section{What You Must Implement}
+
+Implement \textbf{one complete, playable Tetris game} that follows the rules of the
+classic game. You design the implementation and the interface: how the game is stored,
+which functions you write, how the screen looks, the controls and any extra features.
+
+% ---------------------------------------------------------------------
+\section{Submission}
+
+\begin{itemize}
+  \item Each student submits individually.
+  \item Every file you write must have your roll number in a comment at the very top,
+        e.g.\ \code{// Roll number: 26XXXXX}. Leave the helper files unchanged; they do
+        not need it.
+  \item Keep all your source files (\code{.cpp} and \code{.h}, including the helper
+        files) in a Git repository and push it to GitHub.
+  \item \textbf{Submit the link to your repository} before the deadline \deadline.
+        Make sure the repository is accessible to the course staff.
+  \item Do not commit compiled files (\code{.exe}, \code{.o}).
+  \item \textbf{Commit frequently.} Your commit history is used to see how your project
+        progressed, and \textbf{regular, meaningful commits carry marks}. A project pushed
+        in one or two commits at the end will lose these marks.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\newpage
+\section*{Key Codes}
+
+For letters and digits you can also write the character in single quotes, e.g.\
+\code{is\_key\_pressed('A')} or \code{is\_key\_down('5')}. Always use the \textbf{uppercase}
+letter.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr|lr|lr|lr@{}}
+\toprule
+\textbf{Key} & \textbf{Code} & \textbf{Key} & \textbf{Code} & \textbf{Key} & \textbf{Code} & \textbf{Key} & \textbf{Code} \\
+\midrule
+Space & 32 & J & 74 & Right arrow & 262 & Keypad 2 & 322 \\
+' (apostrophe) & 39 & K & 75 & Left arrow & 263 & Keypad 3 & 323 \\
+, (comma) & 44 & L & 76 & Down arrow & 264 & Keypad 4 & 324 \\
+- (minus) & 45 & M & 77 & Up arrow & 265 & Keypad 5 & 325 \\
+. (period) & 46 & N & 78 & Page Up & 266 & Keypad 6 & 326 \\
+/ (slash) & 47 & O & 79 & Page Down & 267 & Keypad 7 & 327 \\
+0 & 48 & P & 80 & Home & 268 & Keypad 8 & 328 \\
+1 & 49 & Q & 81 & End & 269 & Keypad 9 & 329 \\
+2 & 50 & R & 82 & Caps Lock & 280 & Keypad . & 330 \\
+3 & 51 & S & 83 & Scroll Lock & 281 & Keypad / & 331 \\
+4 & 52 & T & 84 & Num Lock & 282 & Keypad * & 332 \\
+5 & 53 & U & 85 & Print Screen & 283 & Keypad - & 333 \\
+6 & 54 & V & 86 & Pause & 284 & Keypad + & 334 \\
+7 & 55 & W & 87 & F1 & 290 & Keypad Enter & 335 \\
+8 & 56 & X & 88 & F2 & 291 & Keypad = & 336 \\
+9 & 57 & Y & 89 & F3 & 292 & Left Shift & 340 \\
+; (semicolon) & 59 & Z & 90 & F4 & 293 & Left Ctrl & 341 \\
+= (equal) & 61 & [ & 91 & F5 & 294 & Left Alt & 342 \\
+A & 65 & \textbackslash & 92 & F6 & 295 & Left Win / Cmd & 343 \\
+B & 66 & ] & 93 & F7 & 296 & Right Shift & 344 \\
+C & 67 & \textasciigrave & 96 & F8 & 297 & Right Ctrl & 345 \\
+D & 68 & Esc & 256 & F9 & 298 & Right Alt & 346 \\
+E & 69 & Enter & 257 & F10 & 299 & Right Win / Cmd & 347 \\
+F & 70 & Tab & 258 & F11 & 300 & Menu & 348 \\
+G & 71 & Backspace & 259 & F12 & 301 &  &  \\
+H & 72 & Insert & 260 & Keypad 0 & 320 &  &  \\
+I & 73 & Delete & 261 & Keypad 1 & 321 &  &  \\
+\bottomrule
+\end{tabular}
+
+\end{center}
+
+\end{document}
