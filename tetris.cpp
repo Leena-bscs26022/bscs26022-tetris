@@ -5,17 +5,70 @@ using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
+void drawRectangle(Picture& img, int x, int y, int width, int height, int r, int g, int b) {
+
+    int row = y;
+
+    while (row < y + height) {
+
+        int col = x;
+        while (col < x + width) {
+
+            if (row >= 0 && row < img.H && col >= 0 && col < img.W) {
+                img.pic[row][col][0] = r;
+                img.pic[row][col][1] = g;
+                img.pic[row][col][2] = b;
+            }
+
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+}
+
+int board[20][10] = { 0 };
+
+void drawBoard(Picture& img) {
+
+    int cellSize = 30;
+    int startX = 30;
+    int startY = 30;
+
+    int row = 0;
+
+    while (row < 20) {
+        int col = 0;
+        while (col < 10) {
+            int x = startX + col * cellSize;
+            int y = startY + row * cellSize;
+
+            drawRectangle(img, x, y, cellSize - 1, cellSize - 1, 35, 40, 55);
+
+            col = col + 1;
+
+        }
+
+        row = row + 1;
+    }
+}
+
 int main() {
-    img.W = 300;
+    img.W = 600;
     img.H = 600;
 
     cout << "Q: quit\n";
 
-    while (display(img, 60)) {
-        if (is_key_pressed('Q')) {
-            close_display();   // display() returns false next time, so the loop ends
+    while (true) {
+
+        drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
+        drawBoard(img);
+        if (display(img, 60) == false) {
+            break;
         }
-        // Your game goes here.
+
+        if (is_key_pressed('Q')) {
+            close_display();
+        }
     }
 
     return 0;
@@ -25,7 +78,10 @@ int main() {
 /*
 Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
 g++ tetris.cpp helper.cpp -o tetris_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
+
 ./tetris_app.exe
+
+cd ~/Downloads/CS26B-tetris
 
 Build and run on macOS:
 g++ -std=c++17 tetris.cpp helper.cpp -o tetris_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
