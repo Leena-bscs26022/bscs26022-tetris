@@ -52,6 +52,16 @@ void drawBoard(Picture& img) {
     }
 }
 
+void drawSideBar(Picture& img) {
+
+    drawRectangle(img, 360, 30, 210, 600, 27, 27, 47);
+    drawRectangle(img, 380, 60, 170, 100, 35, 40, 55);
+    drawRectangle(img, 380, 190, 170, 100, 35, 40, 55);
+    drawRectangle(img, 380, 320, 170, 100, 35, 40, 55);
+    drawRectangle(img, 380, 450, 170, 150, 35, 40, 55);
+
+}
+
 int main() {
     img.W = 600;
     img.H = 600;
@@ -62,6 +72,7 @@ int main() {
 
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
         drawBoard(img);
+        drawSideBar(img);
         if (display(img, 60) == false) {
             break;
         }
