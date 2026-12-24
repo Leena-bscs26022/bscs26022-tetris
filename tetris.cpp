@@ -28,6 +28,69 @@ void drawRectangle(Picture& img, int x, int y, int width, int height, int r, int
 
 int board[20][10] = { 0 };
 
+int pieces[7][4][4] = {
+
+    // I piece
+    {
+        {0,0,0,0},
+        {1,1,1,1},
+        {0,0,0,0},
+        {0,0,0,0},
+    },
+
+    //0 piece
+    {
+        {0,1,1,0},
+        {0,1,1,0},
+        {0,0,0,0},
+        {0,0,0,0},
+    },
+
+    //T piece
+    {
+        {0,1,0,0},
+        {1,1,1,0},
+        {0,0,0,0},
+        {0,0,0,0},
+    },
+
+    //S piece
+    {
+        {0,1,1,0},
+        {1,1,0,0},
+        {0,0,0,0},
+        {0,0,0,0},
+    },
+
+    //Z piece
+    {
+        {1,1,0,0},
+        {0,1,1,0},
+        {0,0,0,0},
+        {0,0,0,0},
+    },
+
+    //J piece
+    {
+        {1,0,0,0},
+        {1,1,1,0},
+        {0,0,0,0},
+        {0,0,0,0},
+    },
+
+    //L piece
+    {
+        {0,0,1,0},
+        {1,1,1,0},
+        {0,0,0,0},
+        {0,0,0,0},
+    },
+};
+
+int currentPiece = 0;
+int pieceX = 3;
+int pieceY = 0;
+
 void drawBoard(Picture& img) {
 
     int cellSize = 30;
@@ -62,6 +125,28 @@ void drawSideBar(Picture& img) {
 
 }
 
+void drawPiece(Picture& img) {
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+        while (col < 4) {
+
+            if (pieces[currentPiece][row][col] == 1) {
+
+                int x = 30 + (pieceX + col) * 30;
+                int y = 30 + (pieceY + row) * 30;
+
+                drawRectangle(img, x, y, 30, 30, 58, 185, 232);
+
+            }
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+}
+
 int main() {
     img.W = 600;
     img.H = 600;
@@ -72,6 +157,7 @@ int main() {
 
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
         drawBoard(img);
+        drawPiece(img);
         drawSideBar(img);
         if (display(img, 60) == false) {
             break;
