@@ -147,15 +147,41 @@ void drawPiece(Picture& img) {
     }
 }
 
+void movePiece() {
+
+    if (is_key_pressed(263)) {
+        if (pieceX > 0) {
+            pieceX = pieceX - 1;
+        }
+    }
+
+    if (is_key_pressed(262)) {
+        if (pieceX < 6) {
+            pieceX = pieceX + 1;
+        }
+    }
+
+    if (is_key_pressed(264)) {
+        if (pieceY < 18) {
+            pieceY = pieceY + 1;
+            cout << "Piece Y: " << pieceY << endl;
+        }
+    }
+}
+
+
 int main() {
     img.W = 600;
-    img.H = 600;
+    img.H = 660;
 
     cout << "Q: quit\n";
 
     while (true) {
 
+        movePiece();
+
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
+        
         drawBoard(img);
         drawPiece(img);
         drawSideBar(img);
