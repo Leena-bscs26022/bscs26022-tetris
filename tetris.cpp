@@ -147,6 +147,53 @@ void drawPiece(Picture& img) {
     }
 }
 
+
+void rotatePiece() {
+
+    if (currentPiece == 1) {
+        return;
+    }
+
+    int rotated[4][4] = { 0 };
+    int row = 0;
+
+    while (row < 4) {
+        int col = 0;
+
+        while (col < 4) {
+            rotated[col][3 - row] = pieces[currentPiece][row][col];
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+    
+    row = 0;
+    while (row < 4) {
+        int col = 0;
+        while (col < 4) {
+            if (rotated[row][col] == 1) {
+                if (pieceX + col >= 10 || pieceY + row >= 20) {
+                    return;
+                }
+            }
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+
+    row = 0;
+
+    while (row < 4) {
+        int col = 0;
+        while (col < 4) {
+            pieces[currentPiece][row][col] = rotated[row][col];
+
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+}
+
 void movePiece() {
 
     if (is_key_pressed(263)) {
@@ -164,11 +211,13 @@ void movePiece() {
     if (is_key_pressed(264)) {
         if (pieceY < 18) {
             pieceY = pieceY + 1;
-            cout << "Piece Y: " << pieceY << endl;
         }
     }
-}
 
+    if (is_key_pressed(265)) {
+        rotatePiece();
+    }
+}
 
 int main() {
     img.W = 600;
