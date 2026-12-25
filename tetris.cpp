@@ -90,6 +90,8 @@ int pieces[7][4][4] = {
 int currentPiece = 0;
 int pieceX = 3;
 int pieceY = 0;
+double lastFallTime = -1;
+double fallDelay = 0.7;
 
 void drawBoard(Picture& img) {
 
@@ -219,6 +221,40 @@ void movePiece() {
     }
 }
 
+bool canMoveDown() {
+    int row = 0;
+
+    while (row < 4) {
+        int col = 0;
+
+        while (col < 4) {
+
+            if (pieces[currentPiece][row][col] == 1) {
+                if (pieceY + row + 1 >= 20) {
+                    return false;
+                }
+            }
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+    return true;
+}
+
+void automaticFall() {
+
+    double currentTime = get_time();
+
+    if (currentTime - lastFallTime >= fallDelay) {
+
+        if (canMoveDown()) {
+            pieceY = pieceY + 1;
+        }
+
+        lastFallTime = currentTime;
+    }
+}
+
 int main() {
     img.W = 600;
     img.H = 660;
@@ -228,6 +264,7 @@ int main() {
     while (true) {
 
         movePiece();
+        automaticFall();
 
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
         
@@ -245,6 +282,7 @@ int main() {
 
     return 0;
 }
+
 
 
 /*
