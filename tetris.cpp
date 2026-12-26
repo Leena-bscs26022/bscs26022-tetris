@@ -1,9 +1,10 @@
+
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
 using namespace std;
 
-Picture img; // Draw everything into this Picture and display() will show it in a window.
+Picture img;
 
 void drawRectangle(Picture& img, int x, int y, int width, int height, int r, int g, int b) {
 
@@ -12,6 +13,7 @@ void drawRectangle(Picture& img, int x, int y, int width, int height, int r, int
     while (row < y + height) {
 
         int col = x;
+
         while (col < x + width) {
 
             if (row >= 0 && row < img.H && col >= 0 && col < img.W) {
@@ -22,6 +24,7 @@ void drawRectangle(Picture& img, int x, int y, int width, int height, int r, int
 
             col = col + 1;
         }
+
         row = row + 1;
     }
 }
@@ -35,63 +38,67 @@ int pieces[7][4][4] = {
         {0,0,0,0},
         {1,1,1,1},
         {0,0,0,0},
-        {0,0,0,0},
+        {0,0,0,0}
     },
 
-    //0 piece
+    // O piece
     {
         {0,1,1,0},
         {0,1,1,0},
         {0,0,0,0},
-        {0,0,0,0},
+        {0,0,0,0}
     },
 
-    //T piece
+    // T piece
     {
         {0,1,0,0},
         {1,1,1,0},
         {0,0,0,0},
-        {0,0,0,0},
+        {0,0,0,0}
     },
 
-    //S piece
+    // S piece
     {
         {0,1,1,0},
         {1,1,0,0},
         {0,0,0,0},
-        {0,0,0,0},
+        {0,0,0,0}
     },
 
-    //Z piece
+    // Z piece
     {
         {1,1,0,0},
         {0,1,1,0},
         {0,0,0,0},
-        {0,0,0,0},
+        {0,0,0,0}
     },
 
-    //J piece
+    // J piece
     {
         {1,0,0,0},
         {1,1,1,0},
         {0,0,0,0},
-        {0,0,0,0},
+        {0,0,0,0}
     },
 
-    //L piece
+    // L piece
     {
         {0,0,1,0},
         {1,1,1,0},
         {0,0,0,0},
-        {0,0,0,0},
-    },
+        {0,0,0,0}
+    }
 };
 
 int currentPiece = 0;
 int pieceX = 3;
 int pieceY = 0;
+
 double lastFallTime = -1;
 double fallDelay = 0.7;
+
+bool pieceLocked = false;
+
 
 void drawBoard(Picture& img) {
 
@@ -102,20 +109,28 @@ void drawBoard(Picture& img) {
     int row = 0;
 
     while (row < 20) {
+
         int col = 0;
+
         while (col < 10) {
+
             int x = startX + col * cellSize;
             int y = startY + row * cellSize;
 
-            drawRectangle(img, x, y, cellSize - 1, cellSize - 1, 35, 40, 55);
+            if (board[row][col] == 1) {
+                drawRectangle(img, x, y, 29, 29, 58, 185, 232);
+            }
+            else {
+                drawRectangle(img, x, y, 29, 29, 35, 40, 55);
+            }
 
             col = col + 1;
-
         }
 
         row = row + 1;
     }
 }
+
 
 void drawSideBar(Picture& img) {
 
@@ -124,15 +139,17 @@ void drawSideBar(Picture& img) {
     drawRectangle(img, 380, 190, 170, 100, 35, 40, 55);
     drawRectangle(img, 380, 320, 170, 100, 35, 40, 55);
     drawRectangle(img, 380, 450, 170, 150, 35, 40, 55);
-
 }
 
+
 void drawPiece(Picture& img) {
+
     int row = 0;
 
     while (row < 4) {
 
         int col = 0;
+
         while (col < 4) {
 
             if (pieces[currentPiece][row][col] == 1) {
@@ -141,10 +158,11 @@ void drawPiece(Picture& img) {
                 int y = 30 + (pieceY + row) * 30;
 
                 drawRectangle(img, x, y, 30, 30, 58, 185, 232);
-
             }
+
             col = col + 1;
         }
+
         row = row + 1;
     }
 }
@@ -157,62 +175,189 @@ void rotatePiece() {
     }
 
     int rotated[4][4] = { 0 };
+
     int row = 0;
 
     while (row < 4) {
+
         int col = 0;
 
         while (col < 4) {
+
             rotated[col][3 - row] = pieces[currentPiece][row][col];
+
             col = col + 1;
         }
+
         row = row + 1;
     }
-    
+
     row = 0;
+
     while (row < 4) {
+
         int col = 0;
+
         while (col < 4) {
+
             if (rotated[row][col] == 1) {
+
                 if (pieceX + col >= 10 || pieceY + row >= 20) {
                     return;
                 }
             }
+
             col = col + 1;
         }
+
         row = row + 1;
     }
 
     row = 0;
 
     while (row < 4) {
+
         int col = 0;
+
         while (col < 4) {
+
             pieces[currentPiece][row][col] = rotated[row][col];
 
             col = col + 1;
         }
+
         row = row + 1;
     }
 }
 
+
+bool canMoveDown() {
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            if (pieces[currentPiece][row][col] == 1) {
+
+                int nextRow = pieceY + row + 1;
+                int nextCol = pieceX + col;
+
+                if (nextRow >= 20) {
+                    return false;
+                }
+
+                if (nextCol < 0 || nextCol >= 10) {
+                    return false;
+                }
+
+                if (board[nextRow][nextCol] == 1) {
+                    return false;
+                }
+            }
+
+            col = col + 1;
+        }
+
+        row = row + 1;
+    }
+
+    return true;
+}
+
+
+void lockPiece() {
+
+    if (pieceLocked == true) {
+        return;
+    }
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            if (pieces[currentPiece][row][col] == 1) {
+
+                int boardRow = pieceY + row;
+                int boardCol = pieceX + col;
+
+                if (boardRow >= 0 && boardRow < 20 &&
+                    boardCol >= 0 && boardCol < 10) {
+
+                    board[boardRow][boardCol] = 1;
+                }
+            }
+
+            col = col + 1;
+        }
+
+        row = row + 1;
+    }
+
+    pieceLocked = true;
+}
+
+
+void automaticFall() {
+
+    if (pieceLocked == true) {
+        return;
+    }
+
+    double currentTime = get_time();
+
+    if (lastFallTime == -1) {
+        lastFallTime = currentTime;
+    }
+
+    if (currentTime - lastFallTime >= fallDelay) {
+
+        if (canMoveDown()) {
+            pieceY = pieceY + 1;
+        }
+        else {
+            lockPiece();
+        }
+
+        lastFallTime = currentTime;
+    }
+}
+
+
 void movePiece() {
 
+    if (pieceLocked == true) {
+        return;
+    }
+
     if (is_key_pressed(263)) {
+
         if (pieceX > 0) {
             pieceX = pieceX - 1;
         }
     }
 
     if (is_key_pressed(262)) {
+
         if (pieceX < 6) {
             pieceX = pieceX + 1;
         }
     }
 
     if (is_key_pressed(264)) {
-        if (pieceY < 18) {
+
+        if (canMoveDown()) {
             pieceY = pieceY + 1;
+        }
+        else {
+            lockPiece();
         }
     }
 
@@ -221,41 +366,9 @@ void movePiece() {
     }
 }
 
-bool canMoveDown() {
-    int row = 0;
-
-    while (row < 4) {
-        int col = 0;
-
-        while (col < 4) {
-
-            if (pieces[currentPiece][row][col] == 1) {
-                if (pieceY + row + 1 >= 20) {
-                    return false;
-                }
-            }
-            col = col + 1;
-        }
-        row = row + 1;
-    }
-    return true;
-}
-
-void automaticFall() {
-
-    double currentTime = get_time();
-
-    if (currentTime - lastFallTime >= fallDelay) {
-
-        if (canMoveDown()) {
-            pieceY = pieceY + 1;
-        }
-
-        lastFallTime = currentTime;
-    }
-}
 
 int main() {
+
     img.W = 600;
     img.H = 660;
 
@@ -267,10 +380,11 @@ int main() {
         automaticFall();
 
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
-        
+
         drawBoard(img);
         drawPiece(img);
         drawSideBar(img);
+
         if (display(img, 60) == false) {
             break;
         }
@@ -282,7 +396,6 @@ int main() {
 
     return 0;
 }
-
 
 
 /*
