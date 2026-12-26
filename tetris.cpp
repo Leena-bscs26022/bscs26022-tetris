@@ -98,7 +98,7 @@ double lastFallTime = -1;
 double fallDelay = 0.7;
 
 bool pieceLocked = false;
-
+bool gameOver = false;
 
 void drawBoard(Picture& img) {
 
@@ -268,6 +268,49 @@ bool canMoveDown() {
     return true;
 }
 
+bool canPlacePiece() {
+    int row = 0;
+
+    while (row < 4) {
+        int col = 0;
+        while (col < 4) {
+
+            if (pieces[currentPiece][row][col] == 1) {
+                int boardRow = pieceY + row;
+                int boardCol = pieceX + col;
+
+                if (boardRow < 0 || boardRow >= 20 || boardCol < 0 || boardCol >= 10) {
+                    return false;
+                }
+
+                if (board[boardRow][boardCol] == 1) {
+                    return false;
+                }
+            }
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+    return true;
+}
+
+
+void spawnNextPiece() {
+
+    currentPiece = (currentPiece + 1) % 7;
+
+    pieceX = 3;
+    pieceY = 0;
+
+    pieceLocked = false;
+    lastFallTime = get_time();
+
+    if (canPlacePiece() == false) {
+        pieceLocked = true;
+        gameOver = true;
+        cout << "Game Over" << endl;
+    }
+}
 
 void lockPiece() {
 
@@ -302,6 +345,7 @@ void lockPiece() {
     }
 
     pieceLocked = true;
+    spawnNextPiece();
 }
 
 
@@ -382,7 +426,11 @@ int main() {
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
 
         drawBoard(img);
-        drawPiece(img);
+        
+        if (gameOver == false) {
+            drawPiece(img); 
+        }
+
         drawSideBar(img);
 
         if (display(img, 60) == false) {
