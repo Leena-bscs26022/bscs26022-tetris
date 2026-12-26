@@ -116,6 +116,37 @@ int digits[10][7][5] = {
     {{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,1}}
 };
 
+// 5x7 patterns for the letters used in the sidebar headings.
+// Letter order: L, E, V, S, C, O, R, I, N, X, T, B, K.
+int labelLetters[13][7][5] = {
+    // L
+    {{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,1}},
+    // E
+    {{1,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,0},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,1}},
+    // V
+    {{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{0,1,0,1,0},{0,1,0,1,0},{0,0,1,0,0}},
+    // S
+    {{0,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{0,1,1,1,0},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,0}},
+    // C
+    {{0,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{0,1,1,1,1}},
+    // O
+    {{0,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{0,1,1,1,0}},
+    // R
+    {{1,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,0},{1,0,1,0,0},{1,0,0,1,0},{1,0,0,0,1}},
+    // I
+    {{1,1,1,1,1},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{1,1,1,1,1}},
+    // N
+    {{1,0,0,0,1},{1,1,0,0,1},{1,0,1,0,1},{1,0,0,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1}},
+    // X
+    {{1,0,0,0,1},{0,1,0,1,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,1,0,1,0},{1,0,0,0,1}},
+    // T
+    {{1,1,1,1,1},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0}},
+    // B
+    {{1,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,0}},
+    // K
+    {{1,0,0,0,1},{1,0,0,1,0},{1,0,1,0,0},{1,1,0,0,0},{1,0,1,0,0},{1,0,0,1,0},{1,0,0,0,1}}
+};
+
 void drawBoard(Picture& img) {
 
     int cellSize = 30;
@@ -198,6 +229,53 @@ void drawNumber(Picture& img, int number, int x, int y) {
 }
 
 
+int getLetterIndex(char letter) {
+    if (letter == 'L') return 0;
+    if (letter == 'E') return 1;
+    if (letter == 'V') return 2;
+    if (letter == 'S') return 3;
+    if (letter == 'C') return 4;
+    if (letter == 'O') return 5;
+    if (letter == 'R') return 6;
+    if (letter == 'I') return 7;
+    if (letter == 'N') return 8;
+    if (letter == 'X') return 9;
+    if (letter == 'T') return 10;
+    if (letter == 'B') return 11;
+    if (letter == 'K') return 12;
+    return -1;
+}
+
+void drawLabel(Picture& img, const char label[], int x, int y) {
+
+    int i = 0;
+
+    while (label[i] != '\0') {
+        int letter = getLetterIndex(label[i]);
+
+        if (letter != -1) {
+
+            int row = 0;
+            while (row < 7) {
+
+                int col = 0;
+                while (col < 5) {
+
+                    if (labelLetters[letter][row][col] == 1) {
+                        drawRectangle(img, x + col * 2, y + row * 2, 2, 2, 120, 210, 245);
+                    }
+
+                    col = col + 1;
+                }
+                row = row + 1;
+            }
+        }
+
+        x = x + 13;
+        i = i + 1;
+    }
+}
+
 void drawSideBar(Picture& img) {
 
     drawRectangle(img, 360, 30, 210, 600, 27, 27, 47);
@@ -206,8 +284,16 @@ void drawSideBar(Picture& img) {
     drawRectangle(img, 380, 320, 170, 100, 35, 40, 55);
     drawRectangle(img, 380, 450, 170, 150, 35, 40, 55);
 
-    // Display the current score in the second panel.
-    drawNumber(img, score, 400, 225);
+    drawLabel(img, "LEVEL", 400, 75);
+    drawNumber(img, level, 400, 105);
+
+    drawLabel(img, "SCORE", 400, 205);
+    drawNumber(img, score, 400, 235);
+
+    drawLabel(img, "LINES", 400, 335);
+    drawNumber(img, totalLines, 400, 365);
+
+    drawLabel(img, "NEXT BLOCK", 400, 465);
 }
 
 
@@ -474,6 +560,7 @@ void calculateScore(int linesCleared) {
     }
 }
 
+
 void updateLevel() {
 
     level = totalLines / 10 + 1;
@@ -484,6 +571,7 @@ void updateLevel() {
         fallDelay = 0.2;
     }
 }
+
 
 void lockPiece() {
 
@@ -523,6 +611,7 @@ void lockPiece() {
     totalLines = totalLines + linesCleared;
 
     calculateScore(linesCleared);
+
     updateLevel();
     spawnNextPiece();
 }
