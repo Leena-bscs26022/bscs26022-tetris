@@ -268,6 +268,35 @@ bool canMoveDown() {
     return true;
 }
 
+bool canMoveTo(int newX, int newY) {
+
+    int row = 0;
+    while (row < 4) {
+
+        int col = 0;
+        while (col < 4) {
+
+            if (pieces[currentPiece][row][col] == 1) {
+
+                int boardRow = newY + row;
+                int boardCol = newX + col;
+
+                if (boardRow < 0 || boardRow >= 20 ||
+                    boardCol < 0 || boardCol >= 10) {
+                    return false;
+                }
+
+                if (board[boardRow][boardCol] == 1) {
+                    return false;
+                }
+            }
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+    return true;
+}
+
 bool canPlacePiece() {
     int row = 0;
 
@@ -377,32 +406,36 @@ void automaticFall() {
 
 void movePiece() {
 
-    if (pieceLocked == true) {
+    if (pieceLocked == true || gameOver == true) {
         return;
     }
 
     if (is_key_pressed(263)) {
 
-        if (pieceX > 0) {
+        if (canMoveTo(pieceX - 1, pieceY)) {
             pieceX = pieceX - 1;
         }
     }
 
     if (is_key_pressed(262)) {
 
-        if (pieceX < 6) {
+        if (canMoveTo(pieceX + 1, pieceY)) {
             pieceX = pieceX + 1;
         }
     }
 
     if (is_key_pressed(264)) {
 
-        if (canMoveDown()) {
+        if (canMoveTo(pieceX, pieceY + 1)) {
             pieceY = pieceY + 1;
         }
         else {
             lockPiece();
         }
+    }
+
+    if (is_key_pressed(265)) {
+        rotatePiece();
     }
 
     if (is_key_pressed(265)) {
