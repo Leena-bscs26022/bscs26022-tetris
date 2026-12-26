@@ -99,6 +99,22 @@ double fallDelay = 0.7;
 
 bool pieceLocked = false;
 bool gameOver = false;
+int totalLines = 0;
+int score = 0;
+int level = 1;
+
+int digits[10][7][5] = {
+    {{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1}},
+    {{0,0,1,0,0},{0,1,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,1,1,1,0}},
+    {{1,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,1}},
+    {{1,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{0,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,1}},
+    {{1,0,0,1,0},{1,0,0,1,0},{1,0,0,1,0},{1,1,1,1,1},{0,0,0,1,0},{0,0,0,1,0},{0,0,0,1,0}},
+    {{1,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,1}},
+    {{1,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1}},
+    {{1,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{0,0,0,1,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0}},
+    {{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1}},
+    {{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,1}}
+};
 
 void drawBoard(Picture& img) {
 
@@ -132,6 +148,56 @@ void drawBoard(Picture& img) {
 }
 
 
+void drawDigit(Picture& img, int digit, int x, int y, int size) {
+
+    int row = 0;
+
+    while (row < 7) {
+
+        int col = 0;
+
+        while (col < 5) {
+
+            if (digits[digit][row][col] == 1) {
+                drawRectangle(img, x + col * size, y + row * size,
+                    size, size, 255, 255, 255);
+            }
+
+            col = col + 1;
+        }
+
+        row = row + 1;
+    }
+}
+
+
+void drawNumber(Picture& img, int number, int x, int y) {
+
+    int temp = number;
+    int digitArray[10];
+    int count = 0;
+
+    if (temp == 0) {
+        digitArray[count] = 0;
+        count = count + 1;
+    }
+
+    while (temp > 0 && count < 10) {
+        digitArray[count] = temp % 10;
+        temp = temp / 10;
+        count = count + 1;
+    }
+
+    int i = count - 1;
+
+    while (i >= 0) {
+        drawDigit(img, digitArray[i], x, y, 3);
+        x = x + 20;
+        i = i - 1;
+    }
+}
+
+
 void drawSideBar(Picture& img) {
 
     drawRectangle(img, 360, 30, 210, 600, 27, 27, 47);
@@ -139,6 +205,9 @@ void drawSideBar(Picture& img) {
     drawRectangle(img, 380, 190, 170, 100, 35, 40, 55);
     drawRectangle(img, 380, 320, 170, 100, 35, 40, 55);
     drawRectangle(img, 380, 450, 170, 150, 35, 40, 55);
+
+    // Display the current score in the second panel.
+    drawNumber(img, score, 400, 225);
 }
 
 
@@ -341,6 +410,81 @@ void spawnNextPiece() {
     }
 }
 
+int clearLines() {
+
+    int cleared = 0;
+    int row = 19;
+
+    while (row >= 0) {
+
+        int col = 0;
+        bool full = true;
+
+        while (col < 10) {
+
+            if (board[row][col] == 0) {
+                full = false;
+            }
+            col = col + 1;
+        }
+
+        if (full == true) {
+
+            cleared = cleared + 1;
+
+            int moveRow = row;
+            while (moveRow > 0) {
+
+                col = 0;
+
+                while (col < 10) {
+                    board[moveRow][col] = board[moveRow - 1][col];
+                    col = col + 1;
+                }
+                moveRow = moveRow - 1;
+            }
+
+            col = 0;
+
+            while (col < 10) {
+                board[0][col] = 0;
+                col = col + 1;
+            }
+        }
+        else {
+            row = row - 1;
+        }
+    }
+    return cleared;
+}
+
+void calculateScore(int linesCleared) {
+
+    if (linesCleared == 1) {
+        score = score + 100;
+    }
+    else if (linesCleared == 2) {
+        score = score + 300;
+    }
+    else if (linesCleared == 3) {
+        score = score + 500;
+    }
+    else if (linesCleared == 4) {
+        score = score + 800;
+    }
+}
+
+void updateLevel() {
+
+    level = totalLines / 10 + 1;
+
+    fallDelay = 0.7 - (level - 1) * 0.1;
+
+    if (fallDelay < 0.2) {
+        fallDelay = 0.2;
+    }
+}
+
 void lockPiece() {
 
     if (pieceLocked == true) {
@@ -374,6 +518,12 @@ void lockPiece() {
     }
 
     pieceLocked = true;
+    int linesCleared = clearLines();
+
+    totalLines = totalLines + linesCleared;
+
+    calculateScore(linesCleared);
+    updateLevel();
     spawnNextPiece();
 }
 
@@ -437,10 +587,6 @@ void movePiece() {
     if (is_key_pressed(265)) {
         rotatePiece();
     }
-
-    if (is_key_pressed(265)) {
-        rotatePiece();
-    }
 }
 
 
@@ -459,9 +605,9 @@ int main() {
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
 
         drawBoard(img);
-        
+
         if (gameOver == false) {
-            drawPiece(img); 
+            drawPiece(img);
         }
 
         drawSideBar(img);
