@@ -91,6 +91,7 @@ int pieces[7][4][4] = {
 };
 
 int currentPiece = 0;
+int nextPiece = 1;
 int pieceX = 3;
 int pieceY = 0;
 
@@ -247,24 +248,19 @@ int getLetterIndex(char letter) {
 }
 
 void drawLabel(Picture& img, const char label[], int x, int y) {
-
     int i = 0;
-
     while (label[i] != '\0') {
         int letter = getLetterIndex(label[i]);
 
         if (letter != -1) {
-
             int row = 0;
             while (row < 7) {
-
                 int col = 0;
                 while (col < 5) {
-
                     if (labelLetters[letter][row][col] == 1) {
-                        drawRectangle(img, x + col * 2, y + row * 2, 2, 2, 120, 210, 245);
+                        drawRectangle(img, x + col * 2, y + row * 2,
+                            2, 2, 120, 210, 245);
                     }
-
                     col = col + 1;
                 }
                 row = row + 1;
@@ -276,6 +272,29 @@ void drawLabel(Picture& img, const char label[], int x, int y) {
     }
 }
 
+void drawNextPiece(Picture& img) {
+
+    int cellSize = 18;
+    int startX = 429;
+    int startY = 500;
+
+    int row = 0;
+    while (row < 4) {
+        int col = 0;
+        while (col < 4) {
+            if (pieces[nextPiece][row][col] == 1) {
+                int x = startX + col * cellSize;
+                int y = startY + row * cellSize;
+                drawRectangle(img, x, y, cellSize - 1, cellSize - 1,
+                    58, 185, 232);
+            }
+            col = col + 1;
+        }
+        row = row + 1;
+    }
+}
+
+
 void drawSideBar(Picture& img) {
 
     drawRectangle(img, 360, 30, 210, 600, 27, 27, 47);
@@ -284,6 +303,7 @@ void drawSideBar(Picture& img) {
     drawRectangle(img, 380, 320, 170, 100, 35, 40, 55);
     drawRectangle(img, 380, 450, 170, 150, 35, 40, 55);
 
+    // Headings and values for the sidebar panels.
     drawLabel(img, "LEVEL", 400, 75);
     drawNumber(img, level, 400, 105);
 
@@ -294,6 +314,7 @@ void drawSideBar(Picture& img) {
     drawNumber(img, totalLines, 400, 365);
 
     drawLabel(img, "NEXT BLOCK", 400, 465);
+    drawNextPiece(img);
 }
 
 
@@ -481,7 +502,8 @@ bool canPlacePiece() {
 
 void spawnNextPiece() {
 
-    currentPiece = (currentPiece + 1) % 7;
+    currentPiece = nextPiece;
+    nextPiece = (nextPiece + 1) % 7;
 
     pieceX = 3;
     pieceY = 0;
