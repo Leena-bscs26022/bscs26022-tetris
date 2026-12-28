@@ -1,6 +1,7 @@
 
 #include "picture.h"
 #include "helper.h"
+#include "raylib.h"
 #include <iostream>
 using namespace std;
 
@@ -272,6 +273,35 @@ void drawLabel(Picture& img, const char label[], int x, int y) {
     }
 }
 
+void drawGameTitle(Picture& img, const char label[], int x, int y) {
+
+    int i = 0;
+    while (label[i] != '\0') {
+
+        int letter = getLetterIndex(label[i]);
+
+        if (letter != -1) {
+
+            int row = 0;
+            while (row < 7) {
+
+                int col = 0;
+                while (col < 5) {
+
+                    if (labelLetters[letter][row][col] == 1) {
+                        drawRectangle(img, x + col * 4, y + row * 4,
+                            4, 4, 58, 185, 232);
+                    }
+                    col = col + 1;
+                }
+                row = row + 1;
+            }
+        }
+        x = x + 26;
+        i = i + 1;
+    }
+}
+
 void drawNextPiece(Picture& img) {
 
     int cellSize = 18;
@@ -378,7 +408,14 @@ void rotatePiece() {
 
             if (rotated[row][col] == 1) {
 
-                if (pieceX + col >= 10 || pieceY + row >= 20) {
+                int boardRow = pieceY + row;
+                int boardCol = pieceX + col;
+
+                if (boardRow < 0 || boardRow >= 20 || boardCol < 0 || boardCol >= 10) {
+                    return;
+                }
+
+                if (board[boardRow][boardCol] == 1) {
                     return;
                 }
             }
@@ -715,8 +752,7 @@ int main() {
 
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
 
-        // Game title at the top, centered above the board and sidebar.
-        drawLabel(img, "TETRIS", 261, 7);
+        drawGameTitle(img, "TETRIS", 222, 0);
 
         drawBoard(img);
 
