@@ -412,8 +412,8 @@ void drawGameOver(Picture& img) {
     drawLabel(img, "SCORE", 140, 315);
     drawNumber(img, score, 145, 340);
 
-    // Restart instruction
-    drawLabel(img, "PRESS R", 125, 370);
+    // Tell the player what the R key does.
+    drawLabel(img, "PRESS R TO RESTART", 78, 370);
 }
 
 void drawPiece(Picture& img) {
@@ -820,6 +820,17 @@ void automaticFall() {
 void movePiece() {
 
     if (pieceLocked == true || gameOver == true) {
+        return;
+    }
+
+    // Hard drop: move the piece down as far as possible.
+    if (is_key_pressed(32)) {
+
+        while (canMoveDown()) {
+            pieceY = pieceY + 1;
+        }
+
+        lockPiece();
         return;
     }
 
