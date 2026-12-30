@@ -1,8 +1,11 @@
+// Roll number: BSCS26022
 
 #include "picture.h"
 #include "helper.h"
 #include "raylib.h"
 #include <iostream>
+#include <cstdlib>
+#include <ctime>
 using namespace std;
 
 Picture img;
@@ -93,8 +96,12 @@ int pieces[7][4][4] = {
 
 int currentPiece = 0;
 int nextPiece = 1;
+int pieceBag[7];
+int bagIndex = 0;
 int pieceX = 3;
 int pieceY = 0;
+
+int currentShape[4][4] = { 0 };
 
 double lastFallTime = -1;
 double fallDelay = 0.7;
@@ -104,6 +111,25 @@ bool gameOver = false;
 int totalLines = 0;
 int score = 0;
 int level = 1;
+
+void loadCurrentShape() {
+
+    int row = 0;
+
+    while (row < 4) {
+
+        int col = 0;
+
+        while (col < 4) {
+
+            currentShape[row][col] = pieces[currentPiece][row][col];
+
+            col = col + 1;
+        }
+
+        row = row + 1;
+    }
+}
 
 int digits[10][7][5] = {
     {{0,1,1,1,0},{1,0,0,0,1},{1,0,0,1,1},{1,0,1,0,1},{1,1,0,0,1},{1,0,0,0,1},{0,1,1,1,0}},
@@ -118,35 +144,56 @@ int digits[10][7][5] = {
     {{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,1}}
 };
 
-// 5x7 patterns for the letters used in the sidebar headings.
-// Letter order: L, E, V, S, C, O, R, I, N, X, T, B, K.
-int labelLetters[13][7][5] = {
+// Letter order: L, E, V, S, C, O, R, I, N, X, T, B, K, G, A, M.
+int labelLetters[16][7][5] = {
+
     // L
     {{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,1}},
+
     // E
     {{1,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,0},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,1}},
+
     // V
     {{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{0,1,0,1,0},{0,1,0,1,0},{0,0,1,0,0}},
+
     // S
     {{0,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{0,1,1,1,0},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,0}},
+
     // C
     {{0,1,1,1,1},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{0,1,1,1,1}},
+
     // O
     {{0,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1},{0,1,1,1,0}},
+
     // R
     {{1,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,0},{1,0,1,0,0},{1,0,0,1,0},{1,0,0,0,1}},
+
     // I
     {{1,1,1,1,1},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{1,1,1,1,1}},
+
     // N
     {{1,0,0,0,1},{1,1,0,0,1},{1,0,1,0,1},{1,0,0,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1}},
+
     // X
     {{1,0,0,0,1},{0,1,0,1,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,1,0,1,0},{1,0,0,0,1}},
+
     // T
     {{1,1,1,1,1},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0},{0,0,1,0,0}},
+
     // B
     {{1,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,0}},
+
     // K
-    {{1,0,0,0,1},{1,0,0,1,0},{1,0,1,0,0},{1,1,0,0,0},{1,0,1,0,0},{1,0,0,1,0},{1,0,0,0,1}}
+    {{1,0,0,0,1},{1,0,0,1,0},{1,0,1,0,0},{1,1,0,0,0},{1,0,1,0,0},{1,0,0,1,0},{1,0,0,0,1}},
+
+    // G
+    {{0,1,1,1,0},{1,0,0,0,1},{1,0,0,0,0},{1,0,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{0,1,1,1,0}},
+
+    // A
+    {{0,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1}},
+
+    // M
+    {{1,0,0,0,1},{1,1,0,1,1},{1,0,1,0,1},{1,0,1,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1}}
 };
 
 void drawBoard(Picture& img) {
@@ -180,7 +227,6 @@ void drawBoard(Picture& img) {
     }
 }
 
-
 void drawDigit(Picture& img, int digit, int x, int y, int size) {
 
     int row = 0;
@@ -202,7 +248,6 @@ void drawDigit(Picture& img, int digit, int x, int y, int size) {
         row = row + 1;
     }
 }
-
 
 void drawNumber(Picture& img, int number, int x, int y) {
 
@@ -230,7 +275,6 @@ void drawNumber(Picture& img, int number, int x, int y) {
     }
 }
 
-
 int getLetterIndex(char letter) {
     if (letter == 'L') return 0;
     if (letter == 'E') return 1;
@@ -245,6 +289,9 @@ int getLetterIndex(char letter) {
     if (letter == 'T') return 10;
     if (letter == 'B') return 11;
     if (letter == 'K') return 12;
+    if (letter == 'G') return 13;
+    if (letter == 'A') return 14;
+    if (letter == 'M') return 15;
     return -1;
 }
 
@@ -324,7 +371,6 @@ void drawNextPiece(Picture& img) {
     }
 }
 
-
 void drawSideBar(Picture& img) {
 
     drawRectangle(img, 360, 30, 210, 600, 27, 27, 47);
@@ -333,7 +379,6 @@ void drawSideBar(Picture& img) {
     drawRectangle(img, 380, 320, 170, 100, 35, 40, 55);
     drawRectangle(img, 380, 450, 170, 150, 35, 40, 55);
 
-    // Headings and values for the sidebar panels.
     drawLabel(img, "LEVEL", 400, 75);
     drawNumber(img, level, 400, 105);
 
@@ -347,6 +392,22 @@ void drawSideBar(Picture& img) {
     drawNextPiece(img);
 }
 
+// NEW: Game Over screen
+void drawGameOver(Picture& img) {
+
+    // Outer border
+    drawRectangle(img, 55, 250, 280, 145, 27, 27, 47);
+
+    // Inner background
+    drawRectangle(img, 60, 255, 270, 135, 35, 40, 55);
+
+    // Game Over heading
+    drawGameTitle(img, "GAME OVER", 78, 270);
+
+    // Final score
+    drawLabel(img, "SCORE", 140, 325);
+    drawNumber(img, score, 145, 350);
+}
 
 void drawPiece(Picture& img) {
 
@@ -358,7 +419,7 @@ void drawPiece(Picture& img) {
 
         while (col < 4) {
 
-            if (pieces[currentPiece][row][col] == 1) {
+            if (currentShape[row][col] == 1) {
 
                 int x = 30 + (pieceX + col) * 30;
                 int y = 30 + (pieceY + row) * 30;
@@ -372,7 +433,6 @@ void drawPiece(Picture& img) {
         row = row + 1;
     }
 }
-
 
 void rotatePiece() {
 
@@ -390,7 +450,7 @@ void rotatePiece() {
 
         while (col < 4) {
 
-            rotated[col][3 - row] = pieces[currentPiece][row][col];
+            rotated[col][3 - row] = currentShape[row][col];
 
             col = col + 1;
         }
@@ -434,7 +494,7 @@ void rotatePiece() {
 
         while (col < 4) {
 
-            pieces[currentPiece][row][col] = rotated[row][col];
+            currentShape[row][col] = rotated[row][col];
 
             col = col + 1;
         }
@@ -442,7 +502,6 @@ void rotatePiece() {
         row = row + 1;
     }
 }
-
 
 bool canMoveDown() {
 
@@ -454,7 +513,7 @@ bool canMoveDown() {
 
         while (col < 4) {
 
-            if (pieces[currentPiece][row][col] == 1) {
+            if (currentShape[row][col] == 1) {
 
                 int nextRow = pieceY + row + 1;
                 int nextCol = pieceX + col;
@@ -489,7 +548,7 @@ bool canMoveTo(int newX, int newY) {
         int col = 0;
         while (col < 4) {
 
-            if (pieces[currentPiece][row][col] == 1) {
+            if (currentShape[row][col] == 1) {
 
                 int boardRow = newY + row;
                 int boardCol = newX + col;
@@ -517,7 +576,7 @@ bool canPlacePiece() {
         int col = 0;
         while (col < 4) {
 
-            if (pieces[currentPiece][row][col] == 1) {
+            if (currentShape[row][col] == 1) {
                 int boardRow = pieceY + row;
                 int boardCol = pieceX + col;
 
@@ -536,11 +595,51 @@ bool canPlacePiece() {
     return true;
 }
 
+void shuffleBag() {
+
+    int i = 0;
+
+    while (i < 7) {
+        pieceBag[i] = i;
+        i = i + 1;
+    }
+
+    i = 6;
+
+    while (i > 0) {
+
+        int j = rand() % (i + 1);
+
+        int temp = pieceBag[i];
+        pieceBag[i] = pieceBag[j];
+        pieceBag[j] = temp;
+
+        i = i - 1;
+    }
+
+    bagIndex = 0;
+}
+
+
+int getNextPiece() {
+
+    if (bagIndex >= 7) {
+        shuffleBag();
+    }
+
+    int selectedPiece = pieceBag[bagIndex];
+
+    bagIndex = bagIndex + 1;
+
+    return selectedPiece;
+}
+
 
 void spawnNextPiece() {
 
     currentPiece = nextPiece;
-    nextPiece = (nextPiece + 1) % 7;
+    loadCurrentShape();
+    nextPiece = getNextPiece();
 
     pieceX = 3;
     pieceY = 0;
@@ -619,7 +718,6 @@ void calculateScore(int linesCleared) {
     }
 }
 
-
 void updateLevel() {
 
     level = totalLines / 10 + 1;
@@ -631,6 +729,18 @@ void updateLevel() {
     }
 }
 
+bool isTopRowOccupied() {
+
+    int col = 0;
+    while (col < 10) {
+
+        if (board[0][col] == 1) {
+            return true;
+        }
+        col = col + 1;
+    }
+    return false;
+}
 
 void lockPiece() {
 
@@ -646,7 +756,7 @@ void lockPiece() {
 
         while (col < 4) {
 
-            if (pieces[currentPiece][row][col] == 1) {
+            if (currentShape[row][col] == 1) {
 
                 int boardRow = pieceY + row;
                 int boardCol = pieceX + col;
@@ -675,7 +785,6 @@ void lockPiece() {
     spawnNextPiece();
 }
 
-
 void automaticFall() {
 
     if (pieceLocked == true) {
@@ -700,7 +809,6 @@ void automaticFall() {
         lastFallTime = currentTime;
     }
 }
-
 
 void movePiece() {
 
@@ -737,11 +845,18 @@ void movePiece() {
     }
 }
 
-
 int main() {
+
+    srand(time(0));
+    shuffleBag();
+
+    currentPiece = getNextPiece();
+    nextPiece = getNextPiece();
 
     img.W = 600;
     img.H = 660;
+
+    loadCurrentShape();
 
     cout << "Q: quit\n";
 
@@ -762,18 +877,23 @@ int main() {
 
         drawSideBar(img);
 
+        // NEW: Show the Game Over panel when the game ends.
+        if (gameOver == true) {
+            drawGameOver(img);
+        }
+
         if (display(img, 60) == false) {
             break;
         }
 
         if (is_key_pressed('Q')) {
             close_display();
+            break;
         }
     }
 
     return 0;
 }
-
 
 /*
 Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
