@@ -124,18 +124,49 @@ will lose these marks.
 
 ## My Project (fill this in)
 
-**How to use my program (controls):**
 
-- 
+## How to use my program (controls):
 
-**Features that work:**
+- Left Arrow: Move the current piece one step to the left.
+- Right Arrow: Move the current piece one step to the right.
+- Down Arrow: Move the current piece down by one row.
+- Up Arrow: Rotate the current piece clockwise.
+- Spacebar: Instantly drop the current piece to the bottom.
+- P: Pause or resume the game.
+- R: Restart the game after game over.
+- Q: Quit the game.
 
-- 
+## Features that work:
 
-**Extra features (bonus):**
+- A 10 × 20 game board.
+- All seven standard Tetris pieces (I, O, T, S, Z, J, L).
+- Random generation of pieces using a seven-piece bag system.
+- Movement of pieces left and right.
+- Clockwise rotation of pieces.
+- Automatic falling of pieces.
+- Collision detection with board boundaries and other blocks.
+- Locking pieces when they can no longer move down.
+- Automatic clearing of completed rows.
+- Score calculation when rows are cleared.
+- Level progression after every 10 cleared lines.
+- Increasing falling speed as the level increases.
+- Preview of the next piece.
+- Game-over detection.
+- Pause, resume and restart functionality.
 
-- 
+## Extra features (bonus):
 
-**Known problems / things that do not work:**
+- Hard drop using the Spacebar.
+- Seven-piece bag system to generate pieces randomly while ensuring each set contains all seven piece types.
+- Display of score, level, and total cleared lines.
+- Separate information panel showing the next piece.
+- Game title and organised game layout.
+- Pause screen.
+- Game-over screen displaying the final score and restart instructions.
 
-- 
+## Known problems / things that do not work:
+
+- Wall kicks are not implemented. Therefore, a piece may not rotate if its rotated position overlaps a wall or another block.
+- A ghost piece showing the landing position is not implemented.
+- A hold-piece feature is not implemented.
+
