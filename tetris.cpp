@@ -1,4 +1,3 @@
-
 // Roll number: BSCS26022
 
 #include "picture.h"
@@ -171,7 +170,7 @@ int labelLetters[19][7][5] = {
 void drawBoard(Picture& img) {
     int cellSize = 30;
     int startX = 30;
-    int startY = 30;
+    int startY = 50;
     int row = 0;
 
     while (row < 20) {
@@ -278,7 +277,7 @@ void drawLabel(Picture& img, const char label[], int x, int y) {
     }
 }
 
-void drawGameTitle(Picture& img, const char label[], int x, int y) {
+void drawGameTitle(Picture& img, const char label[], int x, int y, int size = 4) {
     int i = 0;
     while (label[i] != '\0') {
         int letter = getLetterIndex(label[i]);
@@ -289,15 +288,15 @@ void drawGameTitle(Picture& img, const char label[], int x, int y) {
                 int col = 0;
                 while (col < 5) {
                     if (labelLetters[letter][row][col] == 1) {
-                        drawRectangle(img, x + col * 4, y + row * 4,
-                            4, 4, 58, 185, 232);
+                        drawRectangle(img, x + col * size, y + row * size,
+                            size, size, 58, 185, 232);
                     }
                     col = col + 1;
                 }
                 row = row + 1;
             }
         }
-        x = x + 26;
+        x = x + size * 6 + 1;
         i = i + 1;
     }
 }
@@ -305,7 +304,7 @@ void drawGameTitle(Picture& img, const char label[], int x, int y) {
 void drawNextPiece(Picture& img) {
     int cellSize = 18;
     int startX = 429;
-    int startY = 500;
+    int startY = 520;
 
     int row = 0;
     while (row < 4) {
@@ -324,22 +323,22 @@ void drawNextPiece(Picture& img) {
 }
 
 void drawSideBar(Picture& img) {
-    drawRectangle(img, 360, 30, 210, 600, 27, 27, 47);
-    drawRectangle(img, 380, 60, 170, 100, 35, 40, 55);
-    drawRectangle(img, 380, 190, 170, 100, 35, 40, 55);
-    drawRectangle(img, 380, 320, 170, 100, 35, 40, 55);
-    drawRectangle(img, 380, 450, 170, 150, 35, 40, 55);
+    drawRectangle(img, 360, 50, 210, 600, 27, 27, 47);
+    drawRectangle(img, 380, 80, 170, 100, 35, 40, 55);
+    drawRectangle(img, 380, 210, 170, 100, 35, 40, 55);
+    drawRectangle(img, 380, 340, 170, 100, 35, 40, 55);
+    drawRectangle(img, 380, 470, 170, 150, 35, 40, 55);
 
-    drawLabel(img, "LEVEL", 400, 75);
-    drawNumber(img, level, 400, 105);
+    drawLabel(img, "LEVEL", 400, 95);
+    drawNumber(img, level, 400, 125);
 
-    drawLabel(img, "SCORE", 400, 205);
-    drawNumber(img, score, 400, 235);
+    drawLabel(img, "SCORE", 400, 225);
+    drawNumber(img, score, 400, 255);
 
-    drawLabel(img, "LINES", 400, 335);
-    drawNumber(img, totalLines, 400, 365);
+    drawLabel(img, "LINES", 400, 355);
+    drawNumber(img, totalLines, 400, 385);
 
-    drawLabel(img, "NEXT BLOCK", 400, 465);
+    drawLabel(img, "NEXT BLOCK", 400, 485);
     drawNextPiece(img);
 }
 
@@ -367,7 +366,7 @@ void drawPiece(Picture& img) {
         while (col < 4) {
             if (currentShape[row][col] == 1) {
                 int x = 30 + (pieceX + col) * 30;
-                int y = 30 + (pieceY + row) * 30;
+                int y = 50 + (pieceY + row) * 30;
                 drawRectangle(img, x, y, 30, 30, 58, 185, 232);
             }
             col = col + 1;
@@ -782,7 +781,8 @@ int main() {
 
         drawRectangle(img, 0, 0, img.W, img.H, 18, 24, 38);
 
-        drawGameTitle(img, "TETRIS", 222, 0);
+        // Larger title above the board and sidebar.
+        drawGameTitle(img, "TETRIS", 207, 7, 5);
 
         drawBoard(img);
 
