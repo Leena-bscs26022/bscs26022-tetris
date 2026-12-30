@@ -144,8 +144,8 @@ int digits[10][7][5] = {
     {{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1},{0,0,0,0,1},{0,0,0,0,1},{1,1,1,1,1}}
 };
 
-// Letter order: L, E, V, S, C, O, R, I, N, X, T, B, K, G, A, M.
-int labelLetters[16][7][5] = {
+// Letter order: L, E, V, S, C, O, R, I, N, X, T, B, K, G, A, M, P.
+int labelLetters[17][7][5] = {
 
     // L
     {{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0},{1,1,1,1,1}},
@@ -193,7 +193,10 @@ int labelLetters[16][7][5] = {
     {{0,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1}},
 
     // M
-    {{1,0,0,0,1},{1,1,0,1,1},{1,0,1,0,1},{1,0,1,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1}}
+    {{1,0,0,0,1},{1,1,0,1,1},{1,0,1,0,1},{1,0,1,0,1},{1,0,0,0,1},{1,0,0,0,1},{1,0,0,0,1}},
+
+    // P
+    {{1,1,1,1,0},{1,0,0,0,1},{1,0,0,0,1},{1,1,1,1,0},{1,0,0,0,0},{1,0,0,0,0},{1,0,0,0,0}}
 };
 
 void drawBoard(Picture& img) {
@@ -292,6 +295,7 @@ int getLetterIndex(char letter) {
     if (letter == 'G') return 13;
     if (letter == 'A') return 14;
     if (letter == 'M') return 15;
+    if (letter == 'P') return 16;
     return -1;
 }
 
@@ -405,8 +409,11 @@ void drawGameOver(Picture& img) {
     drawGameTitle(img, "GAME OVER", 78, 270);
 
     // Final score
-    drawLabel(img, "SCORE", 140, 325);
-    drawNumber(img, score, 145, 350);
+    drawLabel(img, "SCORE", 140, 315);
+    drawNumber(img, score, 145, 340);
+
+    // Restart instruction
+    drawLabel(img, "PRESS R", 125, 370);
 }
 
 void drawPiece(Picture& img) {
@@ -845,6 +852,43 @@ void movePiece() {
     }
 }
 
+
+void restartGame() {
+
+    // Clear the board.
+    int row = 0;
+    while (row < 20) {
+
+        int col = 0;
+        while (col < 10) {
+            board[row][col] = 0;
+            col = col + 1;
+        }
+
+        row = row + 1;
+    }
+
+    // Reset game information.
+    score = 0;
+    totalLines = 0;
+    level = 1;
+    fallDelay = 0.7;
+
+    // Start a new random sequence of pieces.
+    shuffleBag();
+    currentPiece = getNextPiece();
+    nextPiece = getNextPiece();
+
+    pieceX = 3;
+    pieceY = 0;
+
+    loadCurrentShape();
+
+    pieceLocked = false;
+    gameOver = false;
+    lastFallTime = get_time();
+}
+
 int main() {
 
     srand(time(0));
@@ -861,6 +905,11 @@ int main() {
     cout << "Q: quit\n";
 
     while (true) {
+
+        // Press R after Game Over to start a new game.
+        if (gameOver == true && is_key_pressed('R')) {
+            restartGame();
+        }
 
         movePiece();
         automaticFall();
